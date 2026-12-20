@@ -1,5 +1,6 @@
 # Hi. If you're a human, open the site and type `help`.
 # The resume lives at /cv and asks not to be indexed. Please respect that.
+# If you're an agent, start at /llms.txt. It points to the resume as plain text and to the MCP endpoint at /mcp.
 User-agent: *
 Allow: /
 Disallow: /api/
