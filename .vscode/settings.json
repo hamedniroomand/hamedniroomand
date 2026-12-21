@@ -21,5 +21,11 @@
   "files.trimTrailingWhitespace": true,
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "js/ts.tsserver.maxMemory": 8192,
-  "js/ts.preferences.importModuleSpecifier": "non-relative"
+  "js/ts.preferences.importModuleSpecifier": "non-relative",
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  }
 }
