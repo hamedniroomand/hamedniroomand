@@ -1,3 +1,4 @@
+import type { NavigateIntent } from '#shared/cv/panel-target';
 import { fsErrorMessage, isFsError } from '~/terminal/fs/errors';
 import type { FsNode } from '~/terminal/fs/types';
 import type { CommandContext, Writer } from '~/terminal/types';
@@ -13,14 +14,19 @@ export function printUsage(ctx: CommandContext, code = 1): number {
   return code;
 }
 
-export function navigateFor(ctx: CommandContext, path: string): void {
+/** Points the page at the content of a path. A missing path and a path without content do nothing. */
+export function navigateFor(
+  ctx: CommandContext,
+  path: string,
+  intent: NavigateIntent = 'read',
+): void {
   let node: FsNode;
   try {
     node = ctx.fs.stat(path);
   } catch {
     return;
   }
-  if (node.panel) ctx.panel.navigate(node.panel);
+  if (node.panel) ctx.panel.navigate(node.panel, intent);
 }
 
 /** Reads every path in order. Reports each fs error and continues; returns the last error code. */

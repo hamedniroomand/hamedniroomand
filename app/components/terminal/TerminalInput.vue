@@ -124,8 +124,10 @@
 </template>
 
 <style scoped>
+  /* A long prompt on a narrow screen leaves no room to type, so the field moves to its own line. */
   .input {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 0;
     cursor: text;
@@ -138,7 +140,7 @@
   }
 
   .input__field {
-    flex: 1;
+    flex: 1 1 10ch;
     min-width: 0;
     padding: 0;
     border: 0;

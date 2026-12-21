@@ -11,6 +11,7 @@ describe('bat', () => {
     expect(term.lines[1]!.spans).toEqual([{ text: 'Cue', style: 'accent' }]);
     expect(term.text()).toBe('── ~/projects/cue/README.md\nCue\n\nFallback readme.');
     expect(term.calls.navigate).toEqual([{ section: 'projects', slug: 'cue' }]);
+    expect(term.calls.intents).toEqual(['read']);
   });
 
   it('prints non-markdown files as plain text', async () => {

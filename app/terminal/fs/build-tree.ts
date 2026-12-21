@@ -2,7 +2,6 @@ import { splitDotfilePath } from '#shared/cv/dotfiles';
 import { formatRange } from '#shared/cv/format';
 import { githubUrl } from '#shared/cv/links';
 import type { PanelTarget } from '#shared/cv/panel-target';
-import { publicExperience } from '#shared/cv/public-experience';
 import type { CvData } from '#shared/schemas/cv';
 import type { Dotfile } from '#shared/schemas/dotfile';
 import type { Experience } from '#shared/schemas/experience';
@@ -12,9 +11,6 @@ import type { FsDir, FsNode } from './types';
 import { dir, file } from './vfs';
 
 export const HOME = '/home/hamed';
-
-const PUBLIC_ABOUT =
-  '# Hamed Niroomand\n\nI make tools for the way I like to work. Explore ~/projects and my dotfiles.\n';
 
 function experienceReadme(experience: Experience): string {
   const roles = [...experience.roles]
@@ -95,7 +91,7 @@ function mountDotfiles(home: FsDir, dotfiles: Dotfile[], mtime: string): void {
   }
 }
 
-function privateEntries(cv: CvData, mtime: string): FsNode[] {
+function careerEntries(cv: CvData, mtime: string): FsNode[] {
   return [
     file('about.md', cv.about.body, { mtime, panel: { section: 'about' } }),
     dir(
@@ -112,28 +108,7 @@ function privateEntries(cv: CvData, mtime: string): FsNode[] {
   ];
 }
 
-/** The public entries give no highlights and no panel targets. */
-function publicEntries(cv: CvData, mtime: string): FsNode[] {
-  const experience = publicExperience(cv.experience).map(entry =>
-    file(
-      `${entry.slug}.md`,
-      [
-        `# ${entry.company}`,
-        `Roles: ${entry.roles.join(' · ')}`,
-        entry.range,
-        `Location: ${entry.location} · ${entry.type}`,
-        `Stack: ${entry.stack.join(', ')}`,
-        '',
-        entry.summary,
-        '',
-      ].join('\n'),
-      { mtime },
-    ),
-  );
-  return [file('about.md', PUBLIC_ABOUT, { mtime }), dir('experience', experience, { mtime })];
-}
-
-export function buildTree(cv: CvData, publicMode = false): FsDir {
+export function buildTree(cv: CvData): FsDir {
   const mtime = cv.generatedAt;
   const home = dir(
     'hamed',
@@ -144,7 +119,7 @@ export function buildTree(cv: CvData, publicMode = false): FsDir {
         { mtime, panel: { section: 'projects' } },
       ),
       file('contact.sh', contactScript(cv), { mtime, exec: true, panel: { section: 'contact' } }),
-      ...(publicMode ? publicEntries(cv, mtime) : privateEntries(cv, mtime)),
+      ...careerEntries(cv, mtime),
     ],
     { mtime, panel: { section: 'top' } },
   );

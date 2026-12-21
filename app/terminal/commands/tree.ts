@@ -60,7 +60,7 @@ export default {
     ctx.stdout.line(
       `${plural(counts.dirs, 'directory', 'directories')}, ${plural(counts.files, 'file', 'files')}`,
     );
-    navigateFor(ctx, path);
+    navigateFor(ctx, path, 'browse');
     return 0;
   },
 } satisfies Command;

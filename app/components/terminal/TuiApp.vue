@@ -188,9 +188,9 @@
   );
 
   if (props.publicMode) {
-    view.print('Welcome to my personal website.');
+    view.print('The résumé, as a menu.');
     view.print('Type / to list the commands, or pick one of these:');
-    view.print('/projects   /dotfiles   /theme   /contact', 'dim');
+    view.print('/experience   /projects   /skills   /contact', 'dim');
   } else {
     view.print('Welcome. Try /experience to browse companies, /skills for the stack,');
     view.print('or /pdf to get the PDF résumé.');
