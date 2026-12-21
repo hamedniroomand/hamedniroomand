@@ -21,7 +21,7 @@ export async function runCommand(page: Page, command: string): Promise<void> {
 }
 
 export async function openApp(page: Page): Promise<Locator> {
-  await page.goto('/cv');
+  await page.goto('/tty');
   await runCommand(page, 'menu');
   await expect(page.getByRole('heading', { name: /menu 1\.0/i })).toBeVisible();
   return page.getByRole('combobox', { name: 'App command' });

@@ -1,36 +1,61 @@
 import { expect, test } from '@playwright/test';
 
-test('work history shows two recent roles and lets visitors expand earlier work', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const section = page.locator('#experience');
-  await expect(section.locator('.work-row:visible')).toHaveCount(2);
-  const toggle = section.getByText('Earlier work', { exact: false });
-  await toggle.click();
-  await expect(section.locator('.work-row:visible')).toHaveCount(5);
-  await expect(section.getByRole('heading', { name: 'Xaankoo' })).toBeVisible();
-  await toggle.click();
-  await expect(section.locator('.work-row:visible')).toHaveCount(2);
-});
+const SECTIONS = ['proof', 'work', 'tools', 'agents', 'skills', 'principles', 'contact'];
 
-test('section reveals respect reduced motion and never hide the content', async ({ page }) => {
+test('reduced motion stops every timed animation and hides no content', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const section = page.locator('#experience');
-  await section.scrollIntoViewIfNeeded();
-  await expect(section).toBeVisible();
-  expect(await section.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  expect(await section.evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+  for (const id of SECTIONS) {
+    const heading = page.locator(`#${id}`).getByRole('heading', { level: 2 });
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading, id).toBeVisible();
+    expect(await heading.evaluate(element => getComputedStyle(element).opacity), id).toBe('1');
+  }
+  // The reading ruler follows the scroll position, so it moves only when the visitor does.
+  const timed = await page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter(
+          animation =>
+            animation.playState === 'running' && animation.timeline instanceof DocumentTimeline,
+        ).length,
+  );
+  expect(timed).toBe(0);
 });
 
-test('a section that waits for its reveal becomes visible when it enters the viewport', async ({
+test('a section that enters the screen is readable, with or without scroll timelines', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const section = page.locator('#experience');
-  await section.scrollIntoViewIfNeeded();
-  await expect(section).toHaveClass(/section-revealed/);
-  await expect.poll(() => section.evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+  for (const id of SECTIONS) {
+    const heading = page.locator(`#${id}`).getByRole('heading', { level: 2 });
+    await heading.evaluate(element => element.scrollIntoView({ block: 'center' }));
+    await expect(heading, id).toBeVisible();
+    await expect
+      .poll(() => heading.evaluate(element => Number(getComputedStyle(element).opacity)), {
+        message: id,
+      })
+      .toBeGreaterThan(0.9);
+  }
+});
+
+test('the footer prints what the page cost over the wire', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('.site-footer');
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).toContainText('This page cost');
+  await expect(footer).toContainText(/\d+(\.\d+)? (kB|MB)/);
+});
+
+test('the theme follows the visitor to every public page', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.theme-picker > summary').click();
+  await page.getByRole('button', { name: 'light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  for (const path of ['/projects', '/cv', '/colophon']) {
+    await page.goto(path);
+    await expect(page.locator('html'), path).toHaveAttribute('data-theme', 'light');
+  }
 });

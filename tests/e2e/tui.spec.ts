@@ -330,7 +330,7 @@ test.describe('mobile interactive app', () => {
     await expect(page.locator('#exp-thales')).toHaveClass(/is-highlighted/);
     await page.getByRole('tab', { name: 'Terminal' }).click();
     await expect(page.getByRole('log', { name: 'App output' })).toContainText(
-      'Opened Thales MFI GmbH in the panel.',
+      'Opened Thales MFI GmbH.',
     );
     await expect(page.getByRole('combobox', { name: 'App command' })).toBeVisible();
   });
@@ -349,7 +349,7 @@ test.describe('app commands reveal the panel', () => {
     await prompt.press('Enter');
     await expect(page.locator('html')).not.toHaveAttribute('data-panel', 'closed');
     const output = page.getByRole('log', { name: 'App output' });
-    await expect(output).toContainText('Opened About in the panel.');
+    await expect(output).toContainText('Opened About.');
     await expect(output).toContainText('Raw text: bat ~/about.md');
     await expect(output).not.toContainText('senior frontend engineer based in Yerevan');
     await expect(page.locator('#about')).toHaveClass(/is-highlighted/);
