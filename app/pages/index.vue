@@ -1,42 +1,46 @@
 <script setup lang="ts">
-  const { projects, experience } = useCv();
-  usePublicSeo(
-    'Hamed Niroomand — Senior Frontend Engineer',
-    'Senior frontend engineer with 7+ years in Vue, Nuxt and TypeScript. Measured results, work history, projects and a way to get in touch.',
-  );
+  import { COPY } from '~/data/copy';
+
+  usePublicSeo(COPY.home.title, COPY.home.description);
+
+  /** The page cools from the first section to the last. */
+  const SECTIONS = ['proof', 'work', 'tools', 'agents', 'skills', 'principles', 'contact'] as const;
+  const heat = (id: (typeof SECTIONS)[number]): number =>
+    Number((1 - (SECTIONS.indexOf(id) + 1) / SECTIONS.length).toFixed(2));
+  const num = (id: (typeof SECTIONS)[number]): string =>
+    String(SECTIONS.indexOf(id) + 1).padStart(2, '0');
 </script>
 
 <template>
-  <div class="home-page">
-    <HomeHero />
-    <HomeStatement />
-    <MeasuredResults />
-    <section
-      id="experience"
-      class="home-section"
-      aria-labelledby="work-title"
-    >
-      <div class="section-heading">
-        <h2 id="work-title">Where I&rsquo;ve worked</h2>
-      </div>
-      <WorkTimeline
-        :experience="experience"
-        :projects="projects"
-      />
-    </section>
-    <section
-      id="projects"
-      class="home-section"
-      aria-labelledby="projects-title"
-    >
-      <div class="section-heading">
-        <h2 id="projects-title">Projects</h2>
-      </div>
-      <ProjectGroups
-        :projects="projects"
-        :level="3"
-      />
-    </section>
-    <ContactSection />
+  <div class="home">
+    <HomeBrief />
+    <HomeProof
+      :num="num('proof')"
+      :heat="heat('proof')"
+    />
+    <HomeWork
+      :num="num('work')"
+      :heat="heat('work')"
+    />
+    <HomeTools
+      :num="num('tools')"
+      :heat="heat('tools')"
+    />
+    <HomeAgents
+      :num="num('agents')"
+      :heat="heat('agents')"
+    />
+    <HomeSkills
+      :num="num('skills')"
+      :heat="heat('skills')"
+    />
+    <HomePrinciples
+      :num="num('principles')"
+      :heat="heat('principles')"
+    />
+    <ContactSection
+      :num="num('contact')"
+      :heat="heat('contact')"
+    />
   </div>
 </template>
