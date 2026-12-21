@@ -1,39 +1,65 @@
 # niroomand.dev
 
-Hamed Niroomand’s personal website introducing his experience, projects, developer tools, and dotfiles. The home page shows
-client work (Jack Westin and Customer Portfolio Management) apart from his open source tools. Each project has a dedicated overview,
-real links, and a visual explanation.
+Hamed Niroomand’s personal website and résumé. The site is built as a trace: every job is a span
+on a time axis, every claim has a number, and the page measures its own load in your browser.
+A recruiter gets a 30-second brief and a résumé that prints. An engineer gets the evidence, the
+projects, a terminal and the source of every block.
 
 Live site: <https://niroomand.dev>
 
 ## Explore
 
-- `/` — who I am, my work history, my projects, and a contact form.
-- `/projects` and `/projects/<name>` — client work and open source projects, each with an overview and links.
-- `/dotfiles` — configuration files with highlighted code, Copy, Share, and gist links.
-- `/cv` — the full résumé and original split terminal experience. The main navigation links to it.
-  It is marked `noindex`. The home page links the PDF, and `/api/cv` is available by direct URL.
+- `/` — the brief, then the evidence: measured results, work history, projects, agent work,
+  skills, principles and a contact form.
+- `/projects` and `/projects/<name>` — ten open source projects and three client builds. Each
+  page says what the project removes, how it is built and where its source is.
+- `/cv` — the résumé as a document. It prints, and it is marked `noindex`.
+- `/tty` — the résumé as a shell beside a panel. Also `noindex`.
+- `/dotfiles` — the workbench: editor settings and extensions, with Copy, Share and gist links.
+- `/colophon` — how the site is built.
 
-The work history on the home page gives the company, the role titles, the dates and one line each.
-A company with client work links its case study and its live products. Skills and education stay
-on `/cv`.
+Three things are different from other personal sites:
 
-The public terminal loads only when opened. Try `ls projects`, `ls experience`, `dotfiles`, or
-`menu`. It has a public filesystem and command selection; career commands belong to the résumé
-terminal. Use Ctrl+backtick to toggle it, or Escape to close it. The window minimizes and maximizes
-from its own controls, and the shell session survives both. History stays available when you reopen
-it. Five color themes are available from the header and from `theme` in the terminal.
+- **Reading depth.** `30 s · 3 min · All` in the header decides how much the page shows. The
+  choice is saved, `?depth=q` shares it, and it works without JavaScript. Printing `/cv`
+  follows it: one page, two pages or three.
+- **Receipts.** Press `i`. Each block shows the content file it is rendered from and the
+  terminal command that prints the same data.
+- **One résumé, six formats.** HTML (`/cv`), PDF, JSON (`/api/cv`), Markdown (`/llms-full.txt`),
+  plain text (`/cv.txt`) and a terminal (`/tty`). All six come from the same content files.
 
-On the public site the terminal opens the page of a project or a dotfile, and otherwise leaves the
-page and the scroll position alone.
+## For agents
+
+The site answers a program as well as a person:
+
+- `/llms.txt` and `/llms-full.txt` describe the site and hold the full résumé as Markdown.
+- `/mcp` is a read-only MCP server (JSON-RPC over HTTP) with eight tools, such as
+  `get_profile`, `list_experience` and `search_resume`.
+- The same tools register through WebMCP in browsers that support it.
+- The agents section of the home page has a console that calls these tools.
+
+One registry in `shared/agents/tools.ts` defines the tools for all three transports.
+
+## The terminal
+
+The terminal loads only when opened. Try `ls experience`, `skills`, `bat about.md`, or `menu`
+for the guided mode. Use Ctrl+backtick to toggle it, or Escape to close it. The window
+minimizes and maximizes from its own controls, and the shell session survives both. Five color
+themes are available from the header and from `theme` in the terminal.
+
+The terminal on the public pages and the one on `/tty` share one file tree and one set of
+commands. A command that reads content opens the page or the section that shows it. A command
+that only looks around (`ls`, `cd`, `tree`) never leaves the open page.
 
 ## Content and presentation
 
-Project links, names, and stacks come from `content/projects`. A project with `client` is client
-work and names its experience entry; `live` lists its public products. Every other project needs a
-public repository. Curated public project descriptions
-live in `shared/public-site.ts`; résumé content stays in `content`. Shared public layout and
-responsive styling live in `app/components/site` and `app/assets/css/public.css`.
+All content lives in `content/`: the profile, the experience entries with their highlights, the
+projects, the skills and the dotfiles. A project with `client` is client work and names its
+experience entry; `live` lists its public products. Every other project needs a public
+repository. The short lines that the public pages add to a project live in
+`shared/public-site.ts`, and the interface copy lives in `app/data/copy.ts`.
+
+The design system is described in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## Technical notes
 
@@ -55,10 +81,20 @@ tokens, so the five themes recolor the code without a client-side highlighter.
 under Vitest in Node without a browser. Each command is one file. The registry finds new commands
 automatically.
 
-**Fast first paint.** Every page is prerendered to static HTML at build time: the home page, both
-project pages, the dotfile pages and the résumé. A visitor without JavaScript, and a search engine,
-sees the whole page. The public terminal is client-only and loads on request. A small inline script restores the saved theme, the split position and the panel state
-before the first frame, so hydration never moves the layout.
+**Fast first paint.** The home page, the project pages, the dotfile pages, the colophon and the
+terminal résumé are prerendered to static HTML at build time. A visitor without JavaScript, and
+a search engine, sees the whole page. The terminal is client-only and loads on request. A small
+inline script restores the saved theme, the reading depth, the split position and the panel
+state before the first frame, so hydration never moves the layout.
+
+**Measured in the open.** The home page shows its own load as a trace and its web vitals as
+they arrive, and the footer of every page prints what that page cost over the wire. The numbers
+come from the browser of the visitor, through `PerformanceObserver` and the `web-vitals`
+package.
+
+**Native motion.** Scroll effects use CSS scroll and view timelines. Page changes, the theme
+change and the project filters use view transitions. There is no animation library. Reduced
+motion turns the timed animations off, and no text waits for a reveal.
 
 **A contact form that resists bots.** The form has three layers: a honeypot field, a rate limit of ten
 messages per hour per IP, and a Cloudflare Turnstile check. The server verifies the Turnstile token
@@ -71,7 +107,8 @@ management. Browser tests check the keyboard paths.
 
 **Quality gates in CI.** Every push runs `vp check` (Oxfmt, Oxlint and type-aware lint), type check, unit
 tests with coverage, a production build and the browser tests. Coverage thresholds are 90 percent for lines, branches, functions and
-statements. There are more than 300 unit tests and about 50 Playwright tests. Commits follow the
+statements. There are more than 700 unit tests and more than 150 browser tests, and the browser
+tests run on a desktop and on a phone profile. Commits follow the
 Conventional Commits format and a commitlint hook rejects other formats. A pre-commit hook runs
 `vp check --fix` on staged files.
 
@@ -115,6 +152,15 @@ bun run test        # unit tests
 bun run build       # production build, required once before the browser tests
 bunx playwright install chromium
 vp run test:e2e     # builds the e2e app, then runs browser tests
+```
+
+To rebuild the generated files:
+
+```bash
+bun run build       # the PDF script prints the built site
+bun run pdf         # prints /cv to the PDF that the site offers for download
+bun run og          # draws the link preview cards
+bun run icons       # draws the icons from public/favicon.svg
 ```
 
 The contact form works without configuration. It logs messages to the server console. Copy
