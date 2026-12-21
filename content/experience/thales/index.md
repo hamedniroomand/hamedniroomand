@@ -14,7 +14,7 @@ stack:
   - NestJS
   - Hono
 summary: >-
-  Crypto asset-management company. Sole developer of a real-time portfolio tracker across 16 blockchains and 12 exchanges. Also built a resource-management system and a private MCP server.
+  German crypto asset manager, part-time. Sole developer of a real-time portfolio tracker across 16 blockchains and 12 exchanges, in production for two years. Also a private MCP server.
 order: 2
 ---
 

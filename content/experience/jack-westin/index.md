@@ -19,7 +19,7 @@ stack:
   - Laravel
   - AI SDK
 summary: >-
-  US MCAT-prep e-learning platform. Ran the Nuxt 2 to Nuxt 4 migration with no downtime and built the learning products, an AI chat tutor, and the shared design system behind four apps.
+  US MCAT-prep platform, 500K+ registered accounts. Led the frontend team of five for four years and ran the Nuxt 2 to Nuxt 4 migration with no downtime.
 order: 1
 ---
 

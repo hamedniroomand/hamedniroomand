@@ -12,7 +12,7 @@ stack:
   - WordPress
   - JavaScript
 summary: >-
-  Digital marketing agency. Turned Figma designs into responsive Vue and WordPress front-ends for client builds.
+  Digital marketing agency in Iran. Turned Figma designs into responsive, cross-browser Vue and WordPress front ends for client sites.
 order: 4
 ---
 

@@ -23,6 +23,7 @@ describe('projectStory', () => {
   it('falls back to the tagline for an unknown project', () => {
     expect(projectStory({ slug: 'none', tagline: 'A tool.' })).toEqual({
       category: 'Project',
+      kind: 'Project',
       headline: 'A tool.',
       introduction: 'A tool.',
       sections: [],

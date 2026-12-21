@@ -1,6 +1,10 @@
 export interface ProjectStory {
   category: string;
+  /** What the project is, in one or two words: a CLI, a library, a case study. */
+  kind: string;
   headline: string;
+  /** The mistake or the chore that an open source tool removes. */
+  prevents?: string;
   introduction: string;
   sections: { title: string; body: string }[];
 }
@@ -8,6 +12,7 @@ export interface ProjectStory {
 const STORIES: Record<string, ProjectStory> = {
   'jack-westin': {
     category: 'Client work / EdTech',
+    kind: 'Case study',
     headline: 'Study tools behind 500K+ registered accounts.',
     introduction:
       'For more than four years I worked on the frontend of Jack Westin, a US MCAT-prep platform, and led the frontend team for most of that time. A few of the products: practice exams, flashcards, an AI tutor, and the design system behind them. Most of them are free to try.',
@@ -28,7 +33,8 @@ const STORIES: Record<string, ProjectStory> = {
   },
   cpm: {
     category: 'Client work / Asset management',
-    headline: 'One book for every client.',
+    kind: 'Case study',
+    headline: 'One live page for every client portfolio.',
     introduction:
       'A private platform for Thales asset managers. Connect a client’s exchanges, brokers, and wallets, then watch positions, orders, and risk in one place.',
     sections: [
@@ -48,6 +54,7 @@ const STORIES: Record<string, ProjectStory> = {
   },
   'diba-art-studio': {
     category: 'Client work / E-commerce',
+    kind: 'Case study, freelance',
     headline: 'Original paintings, shown at real scale.',
     introduction:
       'A custom Shopify theme for Diba Art Studio, a studio that sells original paintings online. I built the storefront as a freelance project: the home page, the collections with filters, the product page, the cart and the text pages, in English and Norwegian. The shop is not open to the public yet, so its address shows a password page.',
@@ -68,7 +75,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   cue: {
     category: 'Open source / CLI',
+    kind: 'CLI',
     headline: 'From an issue to a reviewed pull request.',
+    prevents: 'Stops agents from writing or merging code without human approval.',
     introduction:
       'A home for coding agents inside a workflow you already know. Cue uses GitHub issues and labels to move work through planning, implementation, and review.',
     sections: [
@@ -88,7 +97,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   waverune: {
     category: 'Open source / Audio library',
+    kind: 'Library',
     headline: 'Hidden data in sound.',
+    prevents: 'Reads a watermark back without needing the original recording.',
     introduction:
       'WaveRune embeds a 32-bit identifier in WAV audio and reads it back with a key. Detection is blind, so it never needs the original recording. Use it as a library, from the command line, or in the browser.',
     sections: [
@@ -108,7 +119,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   kitdev: {
     category: 'Open source / Developer tools',
+    kind: 'Web app',
     headline: 'The little tools you keep needing.',
+    prevents: 'Ends the search for a converter that does not keep your data.',
     introduction:
       'A collection of focused utilities for the everyday work between bigger tasks. Format some JSON, inspect a color, convert an image, and get back to what you were building.',
     sections: [
@@ -128,7 +141,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   edgefit: {
     category: 'Open source / CLI',
+    kind: 'CLI',
     headline: 'Know it runs on the edge before you deploy.',
+    prevents: 'Catches unsupported Node and Web APIs before a failed deploy.',
     introduction:
       'edgefit reads a project and every dependency it imports, then tells you which Node and Web APIs your target runtime does not support. You find the problem in a pull request, not in a failed deploy.',
     sections: [
@@ -148,7 +163,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   layerscope: {
     category: 'Open source / Nuxt module',
+    kind: 'Nuxt module',
     headline: 'Layer boundaries that see auto-imports.',
+    prevents: 'Stops a layer from using code it is not allowed to.',
     introduction:
       'In a Nuxt app, a component in one layer can call a composable from another layer with no import statement. layerscope resolves auto-imports the same way Nuxt does and fails CI when a layer uses something it is not allowed to.',
     sections: [
@@ -168,7 +185,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   masir: {
     category: 'Open source / Web app',
+    kind: 'Web app',
     headline: 'Short links your team owns.',
+    prevents: 'Fixes a shared link without sending a new one.',
     introduction:
       'Masir turns long URLs into short ones on your own domain, and keeps them under your control after you share them. It is self-hosted, with a team workspace, access control and analytics that do not track visitors.',
     sections: [
@@ -188,7 +207,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   vaporfit: {
     category: 'Open source / CLI',
+    kind: 'CLI',
     headline: 'See what Vapor mode breaks before you convert.',
+    prevents: 'Catches Vapor mode failures that give no error.',
     introduction:
       'Vue 3.6 compiles a component without the virtual DOM when you add one attribute. Not every feature and library works there yet, and the worst failures give no error. vaporfit reads the project and tells you which components are safe to convert, which are not, and why.',
     sections: [
@@ -208,7 +229,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   'action-wire': {
     category: 'Open source / Library',
-    headline: 'An assistant that uses the tools your page already has.',
+    kind: 'Library',
+    headline: "An assistant that uses your page's own tools.",
+    prevents: "Saves defining a page's tools a second time for the agent.",
     introduction:
       'A page that registers tools with WebMCP has already described what it can do. Action Wire is a text assistant widget that discovers those tools and runs them, so you do not define them a second time for the agent.',
     sections: [
@@ -228,7 +251,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   codepic: {
     category: 'Open source / Web app',
+    kind: 'Web app',
     headline: 'Code screenshots that never leave the browser.',
+    prevents: 'Avoids uploading your code to get a picture of it.',
     introduction:
       'Paste a snippet, pick a look, and get a clean image for a post, a slide or a pull request. CodePic has no accounts and no server. The highlighting, the layout and the export all run on your machine.',
     sections: [
@@ -248,7 +273,9 @@ const STORIES: Record<string, ProjectStory> = {
   },
   webhooky: {
     category: 'Open source / Web app',
+    kind: 'Web app',
     headline: 'A webhook URL you can watch.',
+    prevents: 'Ends guessing what a webhook actually sent.',
     introduction:
       'Open the app and you get a webhook URL. Send requests to it and inspect each one: the headers, the query parameters, the body and the raw HTTP text. No account is required.',
     sections: [
@@ -288,6 +315,7 @@ export function projectStory(project: { slug: string; tagline: string }): Projec
   return (
     STORIES[project.slug] ?? {
       category: 'Project',
+      kind: 'Project',
       headline: project.tagline,
       introduction: project.tagline,
       sections: [],
