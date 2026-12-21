@@ -22,31 +22,34 @@ interface Card {
   /** The path shown at the right of the eyebrow row. */
   path: string;
   heading: string;
-  /** The second part of the heading. It is italic and takes the accent colour. */
+  /** The second part of the heading. It takes the cold data colour. */
   accent: string;
   line: string;
 }
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const FONT_FILES = 'node_modules/@fontsource/old-standard-tt/files';
+const FONT_FILES = 'node_modules/@fontsource-variable';
 const FONTS = {
-  normal: `${FONT_FILES}/old-standard-tt-latin-400-normal.woff2`,
-  italic: `${FONT_FILES}/old-standard-tt-latin-400-italic.woff2`,
+  display: `${FONT_FILES}/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2`,
+  mono: `${FONT_FILES}/martian-mono/files/martian-mono-latin-wdth-normal.woff2`,
+  sans: `${FONT_FILES}/geist/files/geist-latin-wght-normal.woff2`,
 };
 
 /** The dark theme of the site. Keep these values equal to `app/assets/css/themes.css`. */
 const THEME = {
-  bg: '#0c2547',
-  fg: '#eef3fb',
-  dim: '#a8bcdb',
-  accent: '#ffd24a',
-  border: '#274a7e',
+  bg: '#0b0c0e',
+  fg: '#eef0f2',
+  dim: '#9ba3ae',
+  hot: '#ff5a36',
+  cold: '#7de3ff',
+  border: '#2b3038',
 };
 
 interface CardFonts {
-  normal: string;
-  italic: string;
+  display: string;
+  mono: string;
+  sans: string;
 }
 
 function escapeHtml(text: string): string {
@@ -77,15 +80,15 @@ function cards(profile: Profile): Card[] {
   return [
     {
       file: `public/${ogCardFile('home')}`,
-      eyebrow: 'Personal website',
+      eyebrow: 'Personal site',
       path: '~/hamed',
       heading: `${profile.name}.`,
       accent: 'Senior Frontend Engineer.',
-      line: 'Measured results, work history, projects and a way to get in touch.',
+      line: 'Measured results, work history, open source and agent tooling. The brief takes 30 seconds.',
     },
     {
       file: `public/${ogCardFile('resume')}`,
-      eyebrow: 'Curriculum vitae',
+      eyebrow: 'Résumé',
       path: '~/hamed/cv',
       heading: profile.name,
       accent: profile.title,
@@ -93,62 +96,72 @@ function cards(profile: Profile): Card[] {
     },
     {
       file: `public/${ogCardFile('dotfiles')}`,
-      eyebrow: 'Behind the scenes',
+      eyebrow: 'Workbench',
       path: '~/.config',
-      heading: 'Dotfiles.',
+      heading: 'Workbench.',
       accent: 'Borrow what is useful.',
       line: `The configuration files that ${profile.name} uses every day.`,
     },
   ];
 }
 
-/** A long heading needs a smaller size, or it fills the whole card. */
-function headingSize(card: Card): number {
-  const longest = Math.max(card.heading.length, card.accent.length);
-  if (longest > 34) return 62;
-  if (longest > 24) return 76;
-  return 92;
+/** A long line needs a smaller size, or it fills the whole card. */
+function lineSize(text: string): number {
+  if (text.length > 60) return 56;
+  if (text.length > 44) return 68;
+  if (text.length > 30) return 84;
+  return 112;
 }
 
 function cardHtml(card: Card, fonts: CardFonts): string {
   return `<!doctype html>
 <style>
-  @font-face { font-family: 'Old Standard TT'; src: url(data:font/woff2;base64,${fonts.normal}) format('woff2'); }
-  @font-face { font-family: 'Old Standard TT'; font-style: italic; src: url(data:font/woff2;base64,${fonts.italic}) format('woff2'); }
+  @font-face { font-family: 'Display'; font-weight: 200 800; font-stretch: 75% 100%; src: url(data:font/woff2;base64,${fonts.display}) format('woff2'); }
+  @font-face { font-family: 'Mono'; font-weight: 100 800; font-stretch: 75% 112.5%; src: url(data:font/woff2;base64,${fonts.mono}) format('woff2'); }
+  @font-face { font-family: 'Sans'; font-weight: 100 900; src: url(data:font/woff2;base64,${fonts.sans}) format('woff2'); }
   html, body { margin: 0; }
   body {
     position: relative; isolation: isolate; overflow: hidden;
-    width: ${WIDTH}px; height: ${HEIGHT}px; box-sizing: border-box; padding: 64px 84px;
+    width: ${WIDTH}px; height: ${HEIGHT}px; box-sizing: border-box; padding: 60px 76px 56px;
     display: flex; flex-direction: column; justify-content: space-between;
     background: ${THEME.bg}; color: ${THEME.fg};
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Sans', system-ui, sans-serif;
   }
-  /* The squared paper that the site draws behind its pages. */
+  /* The ticks of the time axis that the site draws behind its charts. */
   body::before {
-    content: ''; position: absolute; z-index: -2; inset: 0;
-    background-image:
-      linear-gradient(rgb(238 243 251 / 6%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(238 243 251 / 6%) 1px, transparent 1px);
-    background-size: 30px 30px;
+    content: ''; position: absolute; z-index: -1; inset: 0;
+    background-image: linear-gradient(90deg, rgb(238 240 242 / 5%) 1px, transparent 1px);
+    background-size: 76px 100%; background-position: 76px 0;
   }
-  .eyebrow { display: flex; justify-content: space-between; font-size: 22px; color: ${THEME.dim}; }
-  h1 { margin: 0; font: 400 ${headingSize(card)}px / 1.04 'Old Standard TT', serif; letter-spacing: -0.02em; }
-  h1 span { font-style: italic; color: ${THEME.accent}; }
-  p { margin: 26px 0 0; font-size: 26px; line-height: 1.5; color: ${THEME.dim}; max-width: 900px; }
-  footer {
-    display: flex; align-items: baseline; justify-content: space-between;
-    padding-top: 26px; border-top: 1px solid ${THEME.border};
-    font-size: 22px; color: ${THEME.dim};
+  .label {
+    font: 500 19px / 1 'Mono', monospace; font-stretch: 100%;
+    letter-spacing: 0.08em; text-transform: uppercase; color: ${THEME.dim};
   }
-  .mark { font: 400 44px / 1 'Old Standard TT', serif; color: ${THEME.fg}; }
-  .mark i { font-style: normal; color: ${THEME.accent}; }
+  .top { display: flex; justify-content: space-between; }
+  .top span:last-child { text-transform: none; letter-spacing: 0; }
+  h1 {
+    margin: 0; font: 800 ${lineSize(card.heading)}px / 0.96 'Display', sans-serif;
+    font-stretch: 75%; letter-spacing: -0.022em;
+  }
+  h1 span { display: block; margin-top: 8px; line-height: 1.04; font-size: ${lineSize(card.accent)}px; color: ${THEME.cold}; }
+  p { margin: 28px 0 0; font-size: 27px; line-height: 1.45; color: ${THEME.dim}; max-width: 880px; }
+  /* The mark of the site: the long span is before, the short span is after. */
+  .spans { display: grid; gap: 8px; margin-bottom: 22px; }
+  .spans i { display: block; height: 14px; border-radius: 2px; }
+  .spans i:first-child { width: 100%; background: ${THEME.hot}; }
+  .spans i:last-child { width: 27%; background: ${THEME.cold}; }
+  .foot { display: flex; justify-content: space-between; }
+  .foot span:first-child { color: ${THEME.fg}; text-transform: none; letter-spacing: 0; }
 </style>
-<div class="eyebrow"><span>${escapeHtml(card.eyebrow)}</span><span>${escapeHtml(card.path)}</span></div>
+<div class="top label"><span>${escapeHtml(card.eyebrow)}</span><span>${escapeHtml(card.path)}</span></div>
 <div>
-  <h1>${escapeHtml(card.heading)}<br /><span>${escapeHtml(card.accent)}</span></h1>
+  <h1>${escapeHtml(card.heading)}<span>${escapeHtml(card.accent)}</span></h1>
   <p>${escapeHtml(card.line)}</p>
 </div>
-<footer><span>${DEFAULT_SITE_HOST}</span><span class="mark">h<i>.</i></span></footer>`;
+<footer>
+  <div class="spans"><i></i><i></i></div>
+  <div class="foot label"><span>${DEFAULT_SITE_HOST}</span><span>before / after</span></div>
+</footer>`;
 }
 
 async function readFont(file: string): Promise<string> {
@@ -161,7 +174,11 @@ async function main(): Promise<void> {
     await readJson('content/profile.json'),
     'content/profile.json',
   );
-  const fonts = { normal: await readFont(FONTS.normal), italic: await readFont(FONTS.italic) };
+  const fonts = {
+    display: await readFont(FONTS.display),
+    mono: await readFont(FONTS.mono),
+    sans: await readFont(FONTS.sans),
+  };
   const browser = await chromium.launch();
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: HEIGHT },
