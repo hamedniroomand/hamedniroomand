@@ -1,8 +1,6 @@
-import { PROJECTS_INDEX } from '../cv/panel-target.ts';
+import { CV_PATH, PROJECTS_INDEX } from '../cv/panel-target.ts';
 import { PDF_PATH } from '../pdf.ts';
 
-/** The résumé as a web page. */
-const RESUME_PAGE_PATH = '/cv';
 export const LLMS_PATH = '/llms.txt';
 export const LLMS_FULL_PATH = '/llms-full.txt';
 export const RESUME_TEXT_PATH = '/cv.txt';
@@ -36,7 +34,7 @@ export function agentUrls(siteUrl: string): AgentUrls {
   const at = (path: string): string => absoluteUrl(siteUrl, path);
   return {
     site: at('/'),
-    resume: at(RESUME_PAGE_PATH),
+    resume: at(CV_PATH),
     pdf: at(PDF_PATH),
     json: at(RESUME_JSON_PATH),
     text: at(RESUME_TEXT_PATH),

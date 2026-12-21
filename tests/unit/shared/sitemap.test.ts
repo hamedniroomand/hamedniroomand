@@ -3,7 +3,7 @@ import { expect, it } from 'vite-plus/test';
 import { indexableRoutes, sitemapXml } from '#shared/cv/sitemap';
 import { fixtureCv } from '~~/tests/unit/fixtures/cv';
 
-it('lists the home page, the projects and the dotfiles', () => {
+it('lists the home page, the projects, the dotfiles and the colophon', () => {
   expect(indexableRoutes(fixtureCv)).toEqual([
     '/',
     '/projects',
@@ -11,11 +11,13 @@ it('lists the home page, the projects and the dotfiles', () => {
     '/projects/kitdev',
     '/dotfiles',
     '/dotfiles/vscode-settings',
+    '/colophon',
   ]);
 });
 
-it('keeps the resume out, because the resume is not for search engines', () => {
+it('keeps the resume out, because the home page is the page to index', () => {
   expect(indexableRoutes(fixtureCv)).not.toContain('/cv');
+  expect(indexableRoutes(fixtureCv)).not.toContain('/tty');
 });
 
 it('writes one absolute address for each route', () => {

@@ -1,6 +1,6 @@
 import { personJsonLd } from '#shared/cv/json-ld';
 import { ogCardFile } from '#shared/cv/og-card';
-import { DOTFILES_INDEX, dotfilePath } from '#shared/cv/panel-target';
+import { CV_PATH, DOTFILES_INDEX, dotfilePath, RESUME_PATH } from '#shared/cv/panel-target';
 import type { CvData } from '#shared/schemas/cv';
 import type { Dotfile } from '#shared/schemas/dotfile';
 
@@ -55,9 +55,28 @@ function applySeo(seo: PageSeo): void {
 export function useResumeSeo(cv: CvData): void {
   const { profile } = cv;
   applySeo({
-    title: `${profile.name} — ${profile.title}`,
+    title: `${profile.name} · ${profile.title}`,
     description: profile.description,
-    path: '/cv',
+    path: RESUME_PATH,
+    siteName: profile.name,
+    robots: 'noindex, follow',
+    ogType: 'profile',
+    card: 'resume',
+    cardAlt: `${profile.name}, ${profile.title}`,
+    jsonLd: personJsonLd(cv, useRuntimeConfig().public.siteUrl),
+  });
+}
+
+/**
+ * The résumé as a document. The home page is the page a search engine should show, so
+ * the document stays out of the index and still describes the person to a crawler.
+ */
+export function useCvSeo(cv: CvData, title: string, description: string): void {
+  const { profile } = cv;
+  applySeo({
+    title,
+    description,
+    path: CV_PATH,
     siteName: profile.name,
     robots: 'noindex, follow',
     ogType: 'profile',
@@ -83,14 +102,14 @@ function dotfilesSeo(title: string, description: string, path: string): void {
 
 export function useDotfileSeo(dotfile: Dotfile): void {
   const { profile } = useCv();
-  dotfilesSeo(`${dotfile.title} — ${profile.name}`, dotfile.description, dotfilePath(dotfile.slug));
+  dotfilesSeo(`${dotfile.title} · ${profile.name}`, dotfile.description, dotfilePath(dotfile.slug));
 }
 
 export function useDotfilesIndexSeo(): void {
   const { profile } = useCv();
   dotfilesSeo(
-    `Dotfiles — ${profile.name}`,
-    `Configuration files ${profile.name} uses day to day. Read them in the browser, copy them with one click, or cat them in the terminal.`,
+    `Workbench · ${profile.name}`,
+    `The editor settings and extensions ${profile.name} uses every day. Read them in the browser, copy a file, or cat it in the terminal.`,
     DOTFILES_INDEX,
   );
 }
