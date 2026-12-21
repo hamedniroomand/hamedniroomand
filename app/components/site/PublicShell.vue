@@ -1,8 +1,6 @@
 <script setup lang="ts">
   import { MOBILE_QUERY } from '#shared/layout';
-
-  const content = ref<HTMLElement | null>(null);
-  useSectionReveals(content);
+  import { COPY } from '~/data/copy';
 
   const bus = useTerminalBus();
   const reveal = usePanelReveal();
@@ -46,6 +44,9 @@
     isOpen: () => terminalWindow.docked.value,
   });
 
+  // Every page of the site gives its tools to an agent in the browser.
+  useWebMcp();
+
   watch(() => bus.requested.value, openTerminal);
   watch(
     () => reveal.requested.value,
@@ -58,7 +59,7 @@
     <a
       class="skip-link"
       href="#main-content"
-      >Skip to content</a
+      >{{ COPY.skipLink }}</a
     >
     <SiteHeader
       ref="header"
@@ -66,7 +67,6 @@
       @toggle-terminal="toggleTerminal"
     />
     <main
-      ref="content"
       id="main-content"
       tabindex="-1"
     >
@@ -87,5 +87,6 @@
         @close="closeTerminal"
       />
     </Transition>
+    <InspectOverlay />
   </div>
 </template>

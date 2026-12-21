@@ -29,6 +29,40 @@ export function revealTheme(apply: () => void, origin?: Point): void {
   void transition.finished.then(clear, clear);
 }
 
+type ViewChange = () => void | Promise<void>;
+
+/** Runs a change inside a view transition of one kind. Without view transitions it applies at once. */
+function transitionView(kind: 'swap' | 'move', change: ViewChange): void {
+  if (!canTransitionViews()) {
+    void change();
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.transition = kind;
+  const clear = (): void => {
+    if (root.dataset.transition === kind) delete root.dataset.transition;
+  };
+  const transition = document.startViewTransition(change);
+  void transition.ready.catch(clear);
+  void transition.finished.then(clear, clear);
+}
+
+/**
+ * Changes the page inside a cross-fade: a filter, a reading depth or a selected item.
+ * The change may wait for the next render.
+ */
+export function swapView(change: ViewChange): void {
+  transitionView('swap', change);
+}
+
+/**
+ * Changes a list while each named item moves to its new place: a filter over a grid.
+ * An item that leaves fades out, and the rest slide together.
+ */
+export function moveView(change: ViewChange): void {
+  transitionView('move', change);
+}
+
 /** The shared name that moves a project picture from its card to its page. */
 export function projectViewStyle(slug: string): { viewTransitionName: string } {
   return { viewTransitionName: `project-${slug}` };
