@@ -9,11 +9,11 @@
   const { theme, chosen, ready, set, scanlines, setScanlines } = useTheme();
   const root = ref<HTMLDetailsElement | null>(null);
   const SWATCHES: Record<ThemeName, string[]> = {
-    dark: ['#0c2547', '#eef3fb', '#ffd24a'],
-    light: ['#f2f4f6', '#0f1f3d', '#c8102e'],
-    gruvbox: ['#282828', '#ebdbb2', '#fabd2f'],
-    dracula: ['#282a36', '#bd93f9', '#50fa7b'],
-    crt: ['#0a0f0a', '#5fb85f', '#9dff9d'],
+    dark: ['#0b0c0e', '#ff5a36', '#7de3ff'],
+    light: ['#f6f5f1', '#bf3009', '#00637d'],
+    gruvbox: ['#282828', '#fe8019', '#8ec07c'],
+    dracula: ['#282a36', '#ffb86c', '#8be9fd'],
+    crt: ['#0a0f0a', '#ffb36b', '#d8ffd8'],
   };
 
   function close(restoreFocus = false): void {

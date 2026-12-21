@@ -1,11 +1,10 @@
 <script setup lang="ts">
+  import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
   import sansFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-  import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-  import displayItalicFont from '@fontsource/old-standard-tt/files/old-standard-tt-latin-400-italic.woff2?url';
-  import displayFont from '@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2?url';
+  import monoFont from '@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2?url';
 
   useHead({
-    link: [displayFont, displayItalicFont, sansFont, monoFont].map(href => ({
+    link: [displayFont, sansFont, monoFont].map(href => ({
       rel: 'preload',
       as: 'font',
       type: 'font/woff2',

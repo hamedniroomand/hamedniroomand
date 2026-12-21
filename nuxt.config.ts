@@ -1,5 +1,6 @@
 import process from 'node:process';
 
+import { DEPTHS, DEPTH_QUERY, DEPTH_STORAGE_KEY } from './shared/depth.ts';
 import { PDF_FILE } from './shared/pdf.ts';
 import { SPLIT_MAX, SPLIT_MIN, SPLIT_PANEL_KEY, SPLIT_RATIO_KEY } from './shared/split.ts';
 import { CRT_EFFECTS_STORAGE_KEY, THEMES, THEME_STORAGE_KEY } from './shared/theme.ts';
@@ -11,6 +12,8 @@ function prePaintScript(): string {
     `if(g(${JSON.stringify(CRT_EFFECTS_STORAGE_KEY)})==='off'){d.dataset.crtEffects='off'}`,
     `var s=Number(g(${JSON.stringify(SPLIT_RATIO_KEY)}));if(s>=${SPLIT_MIN}&&s<=${SPLIT_MAX}){d.style.setProperty('--split',String(s))}`,
     `if(g(${JSON.stringify(SPLIT_PANEL_KEY)})==='closed'){d.dataset.panel='closed'}`,
+    // A shared link wins over the stored reading depth.
+    `var q=new URLSearchParams(location.search).get(${JSON.stringify(DEPTH_QUERY)})||g(${JSON.stringify(DEPTH_STORAGE_KEY)});if(${JSON.stringify(DEPTHS)}.includes(q)){d.dataset.depth=q}`,
     '}catch(e){}})()',
   ].join('');
 }
@@ -84,7 +87,7 @@ export default defineNuxtConfig({
     '~/assets/css/crt.css',
     '~/assets/css/base.css',
     '~/assets/css/code.css',
-    '~/assets/css/public.css',
+    '~/assets/css/site.css',
   ],
   features: {
     inlineStyles: true,
@@ -95,7 +98,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'color-scheme', content: 'dark light' },
-        { name: 'theme-color', content: '#0c2547' },
+        { name: 'theme-color', content: '#0b0c0e' },
       ],
       link: [
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
