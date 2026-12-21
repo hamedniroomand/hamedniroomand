@@ -6,7 +6,7 @@ test.describe('contact form', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop only');
 
   test('sends once the turnstile widget has issued a token', async ({ page, request }) => {
-    await page.goto('/cv');
+    await page.goto('/tty');
     const input = page.getByLabel('Terminal input');
     await input.fill('contact');
     await input.press('Enter');
@@ -29,7 +29,7 @@ test.describe('contact form', () => {
   });
 
   test('shows a validation error under every invalid field and does not send', async ({ page }) => {
-    await page.goto('/cv');
+    await page.goto('/tty');
     const input = page.getByLabel('Terminal input');
     await input.fill('contact');
     await input.press('Enter');
@@ -61,7 +61,7 @@ test.describe('contact form', () => {
     const send = section.getByRole('button', { name: 'Send message' });
     await expect(send).toBeEnabled({ timeout: 15_000 });
     await send.click();
-    await expect(section.getByRole('status')).toContainText('on its way');
+    await expect(section.getByRole('status')).toContainText('Message sent');
     await expect(section.getByRole('status')).toBeFocused();
 
     const delivered = await (await request.get(`${DISCORD_MOCK_URL}/messages`)).json();
@@ -116,7 +116,7 @@ test.describe('contact form', () => {
   test('the home page shows every contact route as text', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('#contact');
-    await expect(section.getByRole('heading', { name: 'Say hello.' })).toBeVisible();
+    await expect(section.getByRole('heading', { name: 'Start the next span' })).toBeVisible();
     await expect(section.getByRole('link', { name: 'hamed@niroomand.dev' })).toHaveAttribute(
       'href',
       'mailto:hamed@niroomand.dev',
@@ -124,7 +124,10 @@ test.describe('contact form', () => {
     await expect(section.getByRole('link', { name: /linkedin\.com\/in\// })).toBeVisible();
     await expect(section.getByRole('link', { name: /github\.com\// })).toBeVisible();
     await expect(section.getByRole('button', { name: 'Copy email address' })).toBeVisible();
-    await expect(section).toContainText('Yerevan · UTC+4 · Remote');
+    await expect(section).toContainText('Yerevan, Armenia · UTC+4 · Remote');
+    await expect(section.getByRole('figure', { name: /Working hours/ })).toContainText(
+      /we share \d+(\.\d+)? h a day|We share a time zone/i,
+    );
   });
 
   test('the terminal contact dialog keeps its own name on the home page', async ({ page }) => {
@@ -137,7 +140,7 @@ test.describe('contact form', () => {
   });
 
   test('the turnstile widget is as wide as the message field', async ({ page }) => {
-    await page.goto('/cv');
+    await page.goto('/tty');
     const input = page.getByLabel('Terminal input');
     await input.fill('contact');
     await input.press('Enter');

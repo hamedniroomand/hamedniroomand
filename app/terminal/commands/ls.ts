@@ -75,7 +75,7 @@ export default {
       print(ctx, node.type === 'file' ? [node] : ctx.fs.readdir(path, { all }));
     });
 
-    if (positionals.length === 1) navigateFor(ctx, positionals[0]!);
+    if (positionals.length === 1) navigateFor(ctx, positionals[0]!, 'browse');
     return code;
   },
 } satisfies Command;

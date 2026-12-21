@@ -39,7 +39,7 @@
       </ClientOnly>
     </div>
     <div class="terminal-dock__hint">
-      <span>Try <code>ls projects</code>, <code>ls experience</code> or <code>menu</code></span>
+      <span>Try <code>ls experience</code>, <code>skills</code> or <code>menu</code></span>
       <span>Tab to complete</span>
     </div>
   </aside>

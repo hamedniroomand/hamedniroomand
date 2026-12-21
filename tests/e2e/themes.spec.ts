@@ -5,7 +5,7 @@ import { runCommand } from './helpers';
 
 test.describe('themes', () => {
   for (const preference of [...THEMES, 'system-dark', 'system-light'] as const) {
-    test(`${preference} is correct before hydration`, async ({ page }) => {
+    test(`${preference} is correct before hydration`, async ({ page, isMobile }) => {
       const system = preference.startsWith('system-');
       await page.emulateMedia({ colorScheme: preference === 'system-dark' ? 'dark' : 'light' });
       await page.addInitScript(
@@ -19,12 +19,12 @@ test.describe('themes', () => {
       await page.goto('/');
 
       const expected = system ? `System · ${preference.slice(7)}` : preference;
-      await expect(page.locator('.theme-picker__label:visible')).toHaveText(
-        new RegExp(`^${expected}$`, 'i'),
-        {
-          useInnerText: true,
-        },
-      );
+      // A narrow header shows the picker as an icon. Only a wide one names the theme.
+      if (!isMobile)
+        await expect(page.locator('.theme-picker__label:visible')).toHaveText(
+          new RegExp(`^${expected}$`, 'i'),
+          { useInnerText: true },
+        );
       await page.getByLabel('Color theme', { exact: true }).click();
       const selection = system ? 'System' : preference;
       await expect(
@@ -39,6 +39,7 @@ test.describe('themes', () => {
   for (const savedTheme of THEMES) {
     test(`the picker restores ${savedTheme} after a refresh without hydration errors`, async ({
       page,
+      isMobile,
     }) => {
       const hydrationErrors: string[] = [];
       page.on('console', message => {
@@ -59,7 +60,8 @@ test.describe('themes', () => {
         'aria-pressed',
         'false',
       );
-      await expect(page.locator('.theme-picker__label:visible')).toHaveText(savedTheme);
+      if (!isMobile)
+        await expect(page.locator('.theme-picker__label:visible')).toHaveText(savedTheme);
       await expect(
         page
           .getByRole('button', { name: 'System theme', exact: true })
@@ -75,7 +77,7 @@ test.describe('themes', () => {
   }
 
   test('switches theme, reports the current value, and persists it', async ({ page }) => {
-    await page.goto('/cv');
+    await page.goto('/tty');
     await runCommand(page, 'theme light');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -89,20 +91,23 @@ test.describe('themes', () => {
 
   test('without a saved theme, the picker and the terminal follow the system scheme', async ({
     page,
+    isMobile,
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await expect(page.locator('.theme-picker summary')).toHaveText(/System · light/i, {
-      useInnerText: true,
-    });
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+    if (!isMobile)
+      await expect(page.locator('.theme-picker summary')).toHaveText(/System · light/i, {
+        useInnerText: true,
+      });
 
-    await page.goto('/cv');
+    await page.goto('/tty');
     await runCommand(page, 'theme');
     await expect(page.getByRole('log')).toContainText('* light');
   });
 
   test('CRT theme renders its restrained scanline layer', async ({ page }) => {
-    await page.goto('/cv');
+    await page.goto('/tty');
     await runCommand(page, 'theme crt');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'crt');
@@ -112,7 +117,7 @@ test.describe('themes', () => {
 
   test('CRT effects are removed when reduced motion is requested', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/cv');
+    await page.goto('/tty');
     await runCommand(page, 'theme crt');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'crt');
@@ -120,7 +125,10 @@ test.describe('themes', () => {
     expect(content).toBe('none');
   });
 
-  test('System mode clears the saved choice and responds to device changes', async ({ page }) => {
+  test('System mode clears the saved choice and responds to device changes', async ({
+    page,
+    isMobile,
+  }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.goto('/');
     await page.getByLabel('Color theme', { exact: true }).click();
@@ -129,13 +137,19 @@ test.describe('themes', () => {
     await page.getByLabel('Color theme', { exact: true }).click();
     await page.getByRole('button', { name: 'System theme', exact: true }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme');
-    await expect(page.locator('.theme-picker summary')).toHaveText(/System · dark/i, {
-      useInnerText: true,
-    });
+    const background = (): Promise<string> =>
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const dark = await background();
+    if (!isMobile)
+      await expect(page.locator('.theme-picker summary')).toHaveText(/System · dark/i, {
+        useInnerText: true,
+      });
     await page.emulateMedia({ colorScheme: 'light' });
-    await expect(page.locator('.theme-picker summary')).toHaveText(/System · light/i, {
-      useInnerText: true,
-    });
+    await expect.poll(background).not.toBe(dark);
+    if (!isMobile)
+      await expect(page.locator('.theme-picker summary')).toHaveText(/System · light/i, {
+        useInnerText: true,
+      });
     await page.reload();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme');
     expect(await page.evaluate(() => localStorage.getItem('cv:theme'))).toBeNull();

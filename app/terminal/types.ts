@@ -1,4 +1,4 @@
-import type { PanelTarget } from '#shared/cv/panel-target';
+import type { NavigateIntent, PanelTarget } from '#shared/cv/panel-target';
 import type { CvData } from '#shared/schemas/cv';
 import type { ThemeName } from '#shared/theme';
 
@@ -58,7 +58,7 @@ export interface CompletionContext {
 }
 
 export interface PanelControls {
-  navigate: (target: PanelTarget) => void;
+  navigate: (target: PanelTarget, intent?: NavigateIntent) => void;
   toggle: () => void;
   /** Opens the panel when it is closed. Switches to it on mobile. */
   reveal: () => void;

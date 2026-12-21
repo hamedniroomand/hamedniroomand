@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { PanelTarget } from '#shared/cv/panel-target';
+  import type { NavigateIntent, PanelTarget } from '#shared/cv/panel-target';
   import { publicNavigation } from '#shared/cv/panel-target';
   import { MOBILE_QUERY } from '#shared/layout';
 
@@ -21,23 +21,24 @@
   const modal = useModalRequest();
 
   /**
-   * The résumé panel follows every target. The public site only opens a target that has
-   * a page, so a visitor keeps the page and the scroll position on other targets.
+   * The résumé panel follows every target. The public site opens the page or the section
+   * that shows the target. A section of the open page scrolls behind the window. A command
+   * that only looks around never leaves the open page.
    */
-  async function navigate(target: PanelTarget): Promise<void> {
+  async function navigate(target: PanelTarget, intent?: NavigateIntent): Promise<void> {
     if (!props.publicMode) {
       await navigatePanel(target);
       return;
     }
-    const route = publicNavigation(target, currentRoute.path);
-    if (!route) return;
-    await navigateTo(route);
-    // The new page answers the command, so the window steps out of the way.
-    terminalWindow.dispatch('minimize');
+    const navigation = publicNavigation(target, currentRoute.fullPath, intent);
+    if (!navigation) return;
+    await navigateTo(navigation.route);
+    // A new page answers the command, so the window steps out of the way.
+    // A dialog is inside the window, so the window stays open while one is up.
+    if (!navigation.samePage && modal.kind.value === null) terminalWindow.dispatch('minimize');
   }
 
   const shell = useShell({
-    publicMode: props.publicMode,
     navigate,
     togglePanel: toggle,
     revealPanel: reveal.request,
@@ -110,9 +111,12 @@
   async function onBoot(): Promise<void> {
     booted.value = true;
     if (props.publicMode) {
-      shell.print('Hamed Niroomand — personal website', 'accent');
-      shell.print('Read the projects, the work history and the dotfiles.');
-      shell.print("Try 'ls projects', 'ls experience', or 'menu' for guided mode.", 'dim');
+      shell.print('Hamed Niroomand · the résumé as a file system', 'accent');
+      shell.print('Same content as the page. Commands move the page behind this window.');
+      shell.print(
+        "Try 'ls experience', 'skills', 'bat about.md', or 'menu' for guided mode.",
+        'dim',
+      );
       shell.print('');
     } else await shell.run('whoami', { record: false });
     await drainBus();

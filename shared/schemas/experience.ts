@@ -20,9 +20,16 @@ export const ExperienceFrontmatter = z.object({
   summary: z.string().min(1).optional(),
 });
 
+/** The kind of work a highlight shows. The work history filters by it. */
+export const LENSES = ['build', 'lead', 'product', 'ai'] as const;
+export type Lens = (typeof LENSES)[number];
+
 export const HighlightFrontmatter = z.object({
   title: z.string().min(1),
   order: z.number().int(),
+  lens: z.enum(LENSES).optional(),
+  /** One plain sentence for a reader who does not know the terms. */
+  gloss: z.string().min(1).optional(),
 });
 
 export const HighlightSchema = HighlightFrontmatter.extend({ slug: z.string() }).extend(

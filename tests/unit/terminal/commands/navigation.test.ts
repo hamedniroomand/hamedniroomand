@@ -30,6 +30,7 @@ describe('ls', () => {
     await term.exec('ls experience/acme');
     expect(term.text()).toBe('README.md  highlights/');
     expect(term.calls.navigate).toEqual([{ section: 'experience', slug: 'acme' }]);
+    expect(term.calls.intents).toEqual(['browse']);
   });
 
   it('prints a single file name', async () => {
@@ -58,6 +59,7 @@ describe('cd / pwd', () => {
     await term.exec('pwd');
     expect(term.text()).toBe('/home/hamed/experience/acme');
     expect(term.calls.navigate).toEqual([{ section: 'experience', slug: 'acme' }]);
+    expect(term.calls.intents).toEqual(['browse']);
   });
 
   it('cd without args goes home', async () => {
@@ -98,6 +100,8 @@ describe('tree', () => {
         '3 directories, 3 files',
       ].join('\n'),
     );
+    expect(term.calls.navigate).toEqual([{ section: 'experience' }]);
+    expect(term.calls.intents).toEqual(['browse']);
   });
 
   it('defaults to the cwd and hides dotfiles', async () => {

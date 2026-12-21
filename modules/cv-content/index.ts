@@ -10,6 +10,7 @@ import {
 import type { Nuxt } from '@nuxt/schema';
 import { join } from 'pathe';
 
+import { AGENT_TEXT_ROUTES } from '#shared/agents/urls';
 import { RESUME_PATH } from '#shared/cv/panel-target';
 import { indexableRoutes } from '#shared/cv/sitemap';
 import type { CvData } from '#shared/schemas/cv';
@@ -49,6 +50,7 @@ function registerPrerenderRoutes(nuxt: Nuxt, data: CvData): void {
   for (const route of indexableRoutes(data)) routes.add(route);
   routes.add(RESUME_PATH);
   routes.add('/sitemap.xml');
+  for (const route of AGENT_TEXT_ROUTES) routes.add(route);
   nuxt.options.nitro.prerender.routes = [...routes];
 }
 

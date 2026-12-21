@@ -30,7 +30,7 @@ describe('content slash commands', () => {
 
     expect(await app.run('/dotfiles')).toBe(0);
     expect(app.text()).toBe(
-      'Opened VS Code settings in the panel.\nRaw text: cat ~/.config/Code/User/settings.json',
+      'Opened VS Code settings.\nRaw text: cat ~/.config/Code/User/settings.json',
     );
     expect(app.calls.revealed).toBe(1);
     expect(app.calls.navigate).toEqual([{ section: 'dotfiles', slug: 'vscode-settings' }]);
@@ -57,7 +57,7 @@ describe('content slash commands', () => {
     const app = makeApp({ picks: ['acme'] });
 
     expect(await app.run('/experience')).toBe(0);
-    expect(app.text()).toBe('Opened Acme in the panel.\nRaw text: bat ~/experience/acme/README.md');
+    expect(app.text()).toBe('Opened Acme.\nRaw text: bat ~/experience/acme/README.md');
     expect(app.lines[1]!.spans).toEqual([
       { text: 'Raw text: bat ~/experience/acme/README.md', style: 'dim' },
     ]);
@@ -74,8 +74,8 @@ describe('content slash commands', () => {
   });
 
   it.each([
-    ['/experience acme', 'Opened Acme in the panel.'],
-    ['/experience GLOB', 'Opened Globex in the panel.'],
+    ['/experience acme', 'Opened Acme.'],
+    ['/experience GLOB', 'Opened Globex.'],
   ])('%s resolves a slug or unique case-insensitive company prefix', async (line, heading) => {
     const app = makeApp();
 
@@ -103,7 +103,7 @@ describe('content slash commands', () => {
     const app = makeApp({ picks: ['cue'] });
 
     expect(await app.run('/projects')).toBe(0);
-    expect(app.text()).toBe('Opened Cue in the panel.\nRaw text: bat ~/projects/cue/README.md');
+    expect(app.text()).toBe('Opened Cue.\nRaw text: bat ~/projects/cue/README.md');
     expect(app.calls.revealed).toBe(1);
     expect(app.calls.navigate).toEqual([{ section: 'projects', slug: 'cue' }]);
   });
@@ -136,7 +136,7 @@ describe('content slash commands', () => {
     const app = makeApp({ picks: ['frontend'] });
 
     expect(await app.run('/skills')).toBe(0);
-    expect(app.text()).toBe('Opened Frontend in the panel.\nRaw text: skills --category frontend');
+    expect(app.text()).toBe('Opened Frontend.\nRaw text: skills --category frontend');
     expect(app.calls.shell).toEqual([]);
     expect(app.calls.revealed).toBe(1);
     expect(app.calls.navigate).toEqual([{ section: 'skills' }]);
@@ -146,7 +146,7 @@ describe('content slash commands', () => {
     const app = makeApp({ picks: ['all'] });
 
     expect(await app.run('/skills')).toBe(0);
-    expect(app.text()).toBe('Opened Skills in the panel.\nRaw text: skills');
+    expect(app.text()).toBe('Opened Skills.\nRaw text: skills');
     expect(app.calls.navigate).toEqual([{ section: 'skills' }]);
   });
 
@@ -177,7 +177,7 @@ describe('content slash commands', () => {
     const app = makeApp();
 
     expect(await app.run('/about')).toBe(0);
-    expect(app.text()).toBe('Opened About in the panel.\nRaw text: bat ~/about.md');
+    expect(app.text()).toBe('Opened About.\nRaw text: bat ~/about.md');
     expect(app.calls.revealed).toBe(1);
     expect(app.calls.navigate).toEqual([{ section: 'about' }]);
   });
@@ -186,7 +186,7 @@ describe('content slash commands', () => {
     const app = makeApp();
 
     expect(await app.run('/education')).toBe(0);
-    expect(app.text()).toBe('Opened Education in the panel.\nRaw text: bat ~/education.md');
+    expect(app.text()).toBe('Opened Education.\nRaw text: bat ~/education.md');
     expect(app.calls.revealed).toBe(1);
     expect(app.calls.navigate).toEqual([{ section: 'education' }]);
   });

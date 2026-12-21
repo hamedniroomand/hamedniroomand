@@ -13,7 +13,7 @@ export default {
     } catch (err) {
       return reportFsError(ctx, err);
     }
-    navigateFor(ctx, '.');
+    navigateFor(ctx, '.', 'browse');
     return 0;
   },
 } satisfies Command;

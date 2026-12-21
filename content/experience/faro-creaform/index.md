@@ -14,7 +14,7 @@ stack:
   - Vue
   - Vuetify
 summary: >-
-  Node.js and TypeScript REST services with Vue and Vuetify admin dashboards, built to enterprise codebase standards.
+  Part-time and remote, alongside the agency job. Node.js and TypeScript REST services and Vue and Vuetify admin dashboards, with full test coverage.
 order: 3
 ---
 

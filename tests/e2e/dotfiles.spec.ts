@@ -15,7 +15,7 @@ test.describe('dotfile page', () => {
     const res = await request.get(URL);
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<title>VS Code settings — Hamed Niroomand</title>');
+    expect(html).toContain('<title>VS Code settings · Hamed Niroomand</title>');
     expect(html).toContain('id="dotfile-vscode-settings"');
     expect(html).toContain('class="shj shj-lang-jsonc shj-multiline"');
     expect(html).toContain('class="shj-cmnt"');
@@ -106,7 +106,7 @@ test.describe('dotfile page actions', () => {
 test.describe('dotfiles index', () => {
   test('lists entries and links to them', async ({ page, request }) => {
     const html = await (await request.get('/dotfiles')).text();
-    expect(html).toContain('<title>Dotfiles — Hamed Niroomand</title>');
+    expect(html).toContain('<title>Workbench · Hamed Niroomand</title>');
     expect(html).toContain('id="dotfiles"');
 
     await page.goto('/dotfiles');
@@ -136,12 +136,15 @@ test.describe('terminal navigation between pages', () => {
     await expect(page.getByRole('log')).toContainText('editor.fontFamily');
   });
 
-  test('cat about.md stays on the personal website', async ({ page }) => {
+  test('cat about.md opens the brief on the home page and keeps the output', async ({ page }) => {
     await page.goto('/dotfiles/vscode-settings');
     await runCommand(page, 'cat ~/about.md');
-    await expect(page).toHaveURL(/\/dotfiles\/vscode-settings$/);
-    await expect(page.getByRole('log')).toContainText('I make tools');
+    await expect(page).toHaveURL(/\/#brief$/);
+    await expect(page.locator('#brief')).toBeVisible();
+    await expect(page.locator('#public-terminal')).toHaveClass(/terminal-dock--minimized/);
+    await openTerminal(page);
     await expect(page.getByRole('log')).toContainText('cat ~/about.md');
+    await expect(page.getByRole('log')).toContainText('senior frontend engineer based in Yerevan');
   });
 
   test('the dotfiles command opens the index', async ({ page }) => {
@@ -156,7 +159,7 @@ test.describe('terminal navigation between pages', () => {
     const page = await context.newPage();
     await page.goto('/dotfiles/vscode-settings');
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
-    await page.goto('/cv');
+    await page.goto('/tty');
     await expect(page.getByRole('tab', { name: 'Resume' })).toBeVisible();
     await context.close();
   });

@@ -12,7 +12,7 @@ stack:
   - PHP
   - WordPress
 summary: >-
-  SEO-tooling startup. Built the customer-facing dashboard in Vue on Laravel: keyword research, rank tracking, and on-page SEO utilities.
+  SEO-tooling startup. Built the customer-facing dashboard in Vue on Laravel: keyword research, daily rank tracking, trend charts, and alerts for ranking changes.
 order: 5
 ---
 

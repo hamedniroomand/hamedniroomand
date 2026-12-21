@@ -21,7 +21,7 @@ export default {
     writeLink(ctx.stdout, 'Email:    ', links.email, mailtoUrl(links.email));
     ctx.stdout.line();
     ctx.stdout.line(
-      `Type 'help', run '${APP_COMMAND}' for the guided mode — or just read the panel →`,
+      `Type 'help' for the commands, or run '${APP_COMMAND}' for the guided mode.`,
       'dim',
     );
     ctx.panel.navigate({ section: 'top' });

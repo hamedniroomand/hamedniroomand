@@ -1,4 +1,4 @@
-import type { PanelTarget } from '#shared/cv/panel-target';
+import type { NavigateIntent, PanelTarget } from '#shared/cv/panel-target';
 import { buildTree, HOME } from '~/terminal/fs/build-tree';
 import { Vfs } from '~/terminal/fs/vfs';
 import type { ShellDeps } from '~/terminal/shell/executor';
@@ -11,6 +11,8 @@ import { joinLines } from './output';
 
 export interface ShellCalls {
   navigate: PanelTarget[];
+  /** The intent of each navigation, in the same order. A command that names none reads. */
+  intents: NavigateIntent[];
   toggled: number;
   revealed: number;
   apps: number;
@@ -24,6 +26,7 @@ export interface ShellCalls {
 function emptyCalls(): ShellCalls {
   return {
     navigate: [],
+    intents: [],
     toggled: 0,
     revealed: 0,
     apps: 0,
@@ -55,7 +58,10 @@ export function makeShell(commands: Command[], overrides: Partial<ShellDeps> = {
     sink: line => lines.push(line),
     nextId: () => ++id,
     panel: {
-      navigate: target => calls.navigate.push(target),
+      navigate: (target, intent = 'read') => {
+        calls.navigate.push(target);
+        calls.intents.push(intent);
+      },
       toggle: () => calls.toggled++,
       reveal: () => calls.revealed++,
     },

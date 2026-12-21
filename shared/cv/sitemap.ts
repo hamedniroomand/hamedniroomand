@@ -1,12 +1,19 @@
 import type { CvData } from '#shared/schemas/cv';
 
-import { DOTFILES_INDEX, PROJECTS_INDEX, dotfilePath, projectPath } from './panel-target.ts';
+import {
+  COLOPHON_PATH,
+  DOTFILES_INDEX,
+  PROJECTS_INDEX,
+  dotfilePath,
+  projectPath,
+} from './panel-target.ts';
 
 type IndexableContent = Pick<CvData, 'projects' | 'dotfiles'>;
 
 /**
  * Every page that a search engine may index.
- * The résumé is not here. It carries a `noindex` tag, so search engines skip it.
+ * The résumé document and the résumé shell are not here. They carry a `noindex` tag,
+ * because the home page is the page a search engine should show.
  */
 export function indexableRoutes(cv: IndexableContent): string[] {
   return [
@@ -15,6 +22,7 @@ export function indexableRoutes(cv: IndexableContent): string[] {
     ...cv.projects.map(project => projectPath(project.slug)),
     DOTFILES_INDEX,
     ...cv.dotfiles.map(dotfile => dotfilePath(dotfile.slug)),
+    COLOPHON_PATH,
   ];
 }
 

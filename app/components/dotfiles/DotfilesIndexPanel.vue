@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { panelTargetId } from '#shared/cv/panel-target';
+  import { COPY } from '~/data/copy';
 
   const { dotfiles } = useCv();
   const id = panelTargetId({ section: 'dotfiles' });
@@ -9,8 +10,8 @@
 
 <template>
   <PanelFrame
-    id="dotfiles"
-    label="Dotfiles"
+    id="workbench"
+    :label="COPY.dotfiles.h1"
   >
     <PanelCrumbs :items="crumbs" />
     <section
@@ -23,12 +24,9 @@
         path="~/.config"
         command="dotfiles"
       >
-        <h1 class="index__title">Dotfiles</h1>
+        <h1 class="index__title">{{ COPY.dotfiles.h1 }}</h1>
       </PanelHead>
-      <p class="index__lede">
-        Configuration files that I use each day. Read them here, copy them with one click, or
-        <code>cat</code> them in the terminal.
-      </p>
+      <p class="index__lede">{{ COPY.dotfiles.intro }}</p>
       <ul
         v-if="dotfiles.length > 0"
         class="index__list"
