@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <div class="project-page__actions">
+  <div class="actions">
     <a
       v-for="(action, index) in actions"
       :key="`${action.kind}-${index}`"
@@ -22,3 +22,11 @@
     </a>
   </div>
 </template>
+
+<style scoped>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>
